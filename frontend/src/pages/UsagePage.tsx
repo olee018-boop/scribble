@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Gauge, LogIn, TriangleAlert, Ban, Image as ImageIcon, AudioLines } from "lucide-react";
-import { useAuthStore } from "../state/authStore";
+import { ArrowLeft, Gauge, TriangleAlert, Ban, Image as ImageIcon, AudioLines } from "lucide-react";
+import { useAuthStore, LOGIN_SHUT_DOWN_MESSAGE } from "../state/authStore";
 import { useUsageStore, creditStatus, creditMultiplier, MEDIA_LABELS } from "../lib/usage";
 import { useCatalogStore } from "../lib/catalogSync";
 import { getAllModels, modelKey } from "../config/models";
@@ -53,21 +53,12 @@ function Ring({ fraction, danger }: { fraction: number; danger: boolean }) {
 }
 
 function GateScreen({ onExit }: { onExit: () => void }) {
-  const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
   return (
     <div className="flex h-dvh w-full flex-col items-center justify-center gap-4 bg-base-950 px-6 text-center">
       <Gauge size={34} className="text-slate-500" />
-      <h1 className="text-lg font-semibold text-white">Sign in to see your usage</h1>
-      <p className="max-w-sm text-sm text-slate-400">
-        Daily credits and the model breakdown are tracked per account. The free default model works without one.
-      </p>
+      <h1 className="text-lg font-semibold text-white">Usage tracking is unavailable</h1>
+      <p className="max-w-sm text-sm text-slate-400">{LOGIN_SHUT_DOWN_MESSAGE}</p>
       <div className="flex gap-2">
-        <button
-          onClick={signInWithGoogle}
-          className="flex items-center gap-1.5 rounded-lg bg-accent-500 px-4 py-2 text-sm font-medium text-base-950 hover:bg-accent-400"
-        >
-          <LogIn size={14} /> Sign in with Google
-        </button>
         <button
           onClick={onExit}
           className="rounded-lg border border-base-600/60 bg-base-800/60 px-4 py-2 text-sm font-medium text-slate-200 hover:border-accent-500/50 hover:text-white"

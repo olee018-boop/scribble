@@ -1,131 +1,12 @@
 import { useState } from "react";
 import { LogOut, Mail, Trash2, AlertTriangle, Loader2, Sparkles, MailCheck } from "lucide-react";
-import { GoogleLogo } from "./icons/GoogleLogo";
-import { useAuthStore } from "../state/authStore";
+import { useAuthStore, LOGIN_SHUT_DOWN_MESSAGE } from "../state/authStore";
 import { Turnstile } from "./Turnstile";
 import { clearAllLocalData } from "../lib/storage";
 import { isPuterSignedIn, puterSignOut } from "../lib/puterClient";
 
 function SubLabel({ children }: { children: string }) {
   return <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{children}</h4>;
-}
-
-const inputClass =
-  "w-full rounded-lg border border-base-600/60 bg-base-900/60 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:border-accent-500/50 focus:outline-none";
-
-/** Signed-out state: a Sign in / Create account tab switch over one email+password
- * form, plus Google sign-in. Creating an account triggers Firebase's verification
- * email (see authStore.signUpWithEmail). */
-function SignInForms() {
-  const { signInWithGoogle, signInWithEmail, signUpWithEmail, sendPasswordReset, error, notice, clearAuthFeedback, turnstileToken, setTurnstileToken } =
-    useAuthStore();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const switchMode = (next: "signin" | "signup") => {
-    if (next === mode) return;
-    setMode(next);
-    clearAuthFeedback();
-  };
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    if (mode === "signup") await signUpWithEmail(email, password);
-    else await signInWithEmail(email, password);
-    setBusy(false);
-  };
-
-  const tabClass = (active: boolean) =>
-    `flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-      active ? "bg-base-700 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"
-    }`;
-
-  return (
-    <div className="space-y-3">
-      <div className="flex gap-1 rounded-lg border border-base-600/60 bg-base-900/60 p-1">
-        <button type="button" onClick={() => switchMode("signin")} className={tabClass(mode === "signin")}>
-          Sign in
-        </button>
-        <button type="button" onClick={() => switchMode("signup")} className={tabClass(mode === "signup")}>
-          Create account
-        </button>
-      </div>
-
-      <p className="text-xs text-slate-500">
-        {mode === "signup"
-          ? "New to Scribble — pick an email and password. We'll send a link to confirm your address."
-          : "Welcome back. Sign in with the email and password you used before."}
-      </p>
-
-      <form onSubmit={submit} className="space-y-2">
-        <input
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="you@example.com"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            clearAuthFeedback();
-          }}
-          className={inputClass}
-        />
-        <input
-          type="password"
-          required
-          autoComplete={mode === "signup" ? "new-password" : "current-password"}
-          placeholder={mode === "signup" ? "Choose a password (6+ characters)" : "Password"}
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            clearAuthFeedback();
-          }}
-          className={inputClass}
-        />
-
-        {mode === "signup" && <Turnstile onToken={setTurnstileToken} />}
-
-        {error && <p className="text-xs text-red-400">{error}</p>}
-        {notice && <p className="text-xs text-emerald-400">{notice}</p>}
-
-        <button
-          type="submit"
-          disabled={busy || (mode === "signup" && !turnstileToken)}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent-500/90 px-3 py-2 text-sm font-medium text-base-950 hover:bg-accent-500 disabled:opacity-50"
-        >
-          {busy && <Loader2 size={13} className="animate-spin" />}
-          {mode === "signup" ? "Create account" : "Sign in"}
-        </button>
-      </form>
-
-      {mode === "signin" && (
-        <div className="text-right">
-          <button
-            type="button"
-            onClick={() => sendPasswordReset(email)}
-            className="text-xs text-slate-500 hover:text-slate-300"
-          >
-            Forgot password?
-          </button>
-        </div>
-      )}
-
-      <div className="flex items-center gap-3 text-xs text-slate-600">
-        <span className="h-px flex-1 bg-base-700/60" /> or <span className="h-px flex-1 bg-base-700/60" />
-      </div>
-
-      <button
-        type="button"
-        onClick={signInWithGoogle}
-        className="flex w-full items-center justify-center gap-2 rounded-lg border border-base-600/60 bg-base-900/60 px-3 py-2.5 text-sm text-slate-200 hover:border-accent-500/50 hover:bg-base-700/60"
-      >
-        <GoogleLogo size={15} /> Continue with Google
-      </button>
-    </div>
-  );
 }
 
 /** Shown to signed-in email/password users whose address isn't verified yet.
@@ -212,7 +93,7 @@ export function AccountSection() {
   return (
     <div className="space-y-6">
       <div>
-        <SubLabel>Signed in as</SubLabel>
+        <SubLabel>Account</SubLabel>
         {loading ? (
           <div className="flex items-center gap-2 text-sm text-slate-500">
             <Loader2 size={14} className="animate-spin" /> Checking…
@@ -245,7 +126,9 @@ export function AccountSection() {
             <VerifyEmailBanner />
           </>
         ) : (
-          <SignInForms />
+          <p className="rounded-lg border border-base-600/60 bg-base-900/60 px-3 py-2.5 text-sm text-slate-400">
+            {LOGIN_SHUT_DOWN_MESSAGE}
+          </p>
         )}
       </div>
 

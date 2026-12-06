@@ -9,7 +9,6 @@ import {
   PanelLeftOpen,
   Check,
   X,
-  LogIn,
   LogOut,
   Search,
   Download as ExportIcon,
@@ -610,17 +609,7 @@ export function Sidebar({
                       </>
                     )}
                   </div>
-                ) : (
-                  <button
-                    onClick={closeOnMobileSelect(() => onOpenSettings("account"))}
-                    className={`mb-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-slate-400 transition-colors hover:bg-base-800/70 hover:text-white ${
-                      !sidebarOpen && !mobileOpen && "md:justify-center"
-                    }`}
-                  >
-                    <LogIn size={16} />
-                    {(sidebarOpen || mobileOpen) && "Sign in"}
-                  </button>
-                )}
+                ) : null}
               </>
             )}
             {user && (sidebarOpen || mobileOpen) && (

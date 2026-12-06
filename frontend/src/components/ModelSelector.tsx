@@ -296,9 +296,8 @@ export function ModelSelector({
             <ModelRow
               model={AUTO_MODEL}
               active={value?.modelId === AUTO_MODEL_ID}
-              locked={!user}
+              locked={false}
               onSelect={() => {
-                if (!user) { signInWithGoogle(); return; }
                 onChange(AUTO_MODEL);
                 close();
               }}
