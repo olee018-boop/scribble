@@ -25,6 +25,7 @@ import {
   GraduationCap,
   Image as ImageIcon,
   Loader2,
+  LogIn,
   PenLine,
   Plus,
   RefreshCw,
@@ -43,6 +44,7 @@ import { Markdown } from "../lib/markdown";
 import { uid } from "../lib/id";
 import { fileToPreparedDataUrl } from "../lib/imagePrep";
 import { getAllModels } from "../config/models";
+import { useAuthStore } from "../state/authStore";
 import { useChatStore } from "../state/chatStore";
 import { analyzeSamples, transcribeImageSample } from "../lib/tutorAnalysis";
 import { runTutorTurn } from "../lib/tutorClient";
@@ -362,6 +364,7 @@ export function TutorPage({ onExit }: { onExit: () => void }) {
   const messages = useTutorStore((s) => s.messages);
   const analyzing = useTutorStore((s) => s.analyzing);
   const cloudState = useTutorStore((s) => s.cloudState);
+  const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
   // Custom models and connections come from the chat store's settings, so the picker
   // re-renders when the user adds or removes one in Settings → Models.
   const customModels = useChatStore((s) => s.settings.customModels);
@@ -830,8 +833,14 @@ export function TutorPage({ onExit }: { onExit: () => void }) {
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-300">
           <CloudOff size={13} className="shrink-0" />
           <span className="min-w-0 flex-1">
-            Login has been shut down — your samples and this conversation live in memory only and won't survive a reload.
+            You're signed out — your samples and this conversation live in memory only and won't survive a reload.
           </span>
+          <button
+            onClick={() => void signInWithGoogle()}
+            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-amber-400/20 px-2.5 py-1 font-medium text-amber-100 hover:bg-amber-400/30"
+          >
+            <LogIn size={12} /> Sign in to save
+          </button>
         </div>
       )}
       {cloudState === "error" && (

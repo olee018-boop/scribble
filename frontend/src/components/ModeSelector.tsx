@@ -35,7 +35,7 @@ export function ModeSelector({ mode, onChange }: { mode: Mode; onChange: (m: Mod
       {({ close }) => (
         <>
           {MODES.map((m) => {
-            const locked = false; // login is shut down: every mode is open
+            const locked = m.gated && !user && !isLocalDev();
             return (
               <button
                 key={m.id}

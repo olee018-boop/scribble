@@ -904,10 +904,12 @@ export function catalogSizeLabel(): string {
   return `${Math.floor(ALL_MODELS.length / 10) * 10}+`;
 }
 
-/** Login has been shut down, so no model is gated behind signing in anymore.
- * Kept as a hook for ModelSelector, SettingsModal, ChatMessage and runStream.ts. */
-export function isModelGated(_model: Pick<ModelDef, "modelId" | "provider">): boolean {
-  return false;
+/** Every model except the free default requires signing in — see the plan's
+ * "Sign-in gating" slice. Checked by ModelSelector, SettingsModal's default-model
+ * picker, ChatMessage's regenerate-with menu, and defensively in runStream.ts. */
+export function isModelGated(model: Pick<ModelDef, "modelId" | "provider">): boolean {
+  if (isLocalDev()) return false; // local dev: every model open, no sign-in needed
+  return !(model.provider === "xkiro" && model.modelId === DEFAULT_MODEL_ID);
 }
 
 export const PROVIDER_LABELS: Record<Provider, string> = {

@@ -21,7 +21,7 @@ export function sendDirectMessage(chatId: string, text: string, attachments: Att
   const chat = store.chats.find((c) => c.id === chatId);
   if (!chat) return;
 
-  const model = chat.modelId === AUTO_MODEL_ID
+  const model = chat.modelId === AUTO_MODEL_ID && useAuthStore.getState().user
     ? chooseModelForRequest(text, attachments.some((a) => a.type.startsWith("image/")))
     : (chat.modelId ? findModel(chat.modelId) : undefined) ?? getDefaultModel(store.settings.defaultModelId);
   if (!chat.modelId) store.setChatModels(chat.id, { modelId: model.modelId });

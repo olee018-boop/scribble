@@ -2,6 +2,8 @@ import { create } from "zustand";
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signOut as firebaseSignOut,
   deleteUser,
@@ -11,7 +13,7 @@ import {
 import { ref, remove as dbRemove } from "firebase/database";
 import { auth, googleProvider, getRtdb } from "../lib/firebase";
 import { useChatStore } from "./chatStore";
-import { stopUsageSync } from "../lib/usage";
+import { startUsageSync, stopUsageSync } from "../lib/usage";
 import { useTutorStore } from "../lib/tutorStore";
 import { loadSettings } from "../lib/storage";
 
@@ -107,9 +109,6 @@ interface AuthStore {
   deleteAccount: () => Promise<void>;
 }
 
-/** Login has been shut down: every sign-in path shows this instead of signing in. */
-export const LOGIN_SHUT_DOWN_MESSAGE = "Login has been shut down. Scribble works without an account.";
-
 export const useAuthStore = create<AuthStore>((set) => ({
   user: null,
   loading: true,
@@ -137,15 +136,36 @@ export const useAuthStore = create<AuthStore>((set) => ({
   },
 
   signInWithGoogle: async () => {
-    set({ error: LOGIN_SHUT_DOWN_MESSAGE, notice: null });
+    set({ error: null, notice: null });
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      set({ error: authMessage(err, "Sign-in failed.") });
+    }
   },
 
-  signInWithEmail: async () => {
-    set({ error: LOGIN_SHUT_DOWN_MESSAGE, notice: null });
+  signInWithEmail: async (email, password) => {
+    set({ error: null, notice: null });
+    try {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+    } catch (err) {
+      set({ error: authMessage(err, "Sign-in failed.") });
+    }
   },
 
-  signUpWithEmail: async () => {
-    set({ error: LOGIN_SHUT_DOWN_MESSAGE, notice: null });
+  signUpWithEmail: async (email, password) => {
+    set({ error: null, notice: null });
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      try {
+        await requestVerificationEmail(cred.user);
+        set({ notice: `Verification email sent to ${cred.user.email}. Check your inbox (and spam).` });
+      } catch {
+        set({ notice: "Account created, but the verification email couldn't be sent. Try resending it." });
+      }
+    } catch (err) {
+      set({ error: authMessage(err, "Couldn't create the account.") });
+    }
   },
 
   resendVerification: async () => {
@@ -277,14 +297,15 @@ function watchEmailVerification(user: User | null): void {
 }
 
 onAuthStateChanged(auth, (user) => {
-  // Login is shut down: end any session left over from before and stay signed out.
+  useAuthStore.setState({ user, emailVerified: user?.emailVerified ?? false, loading: false });
+  watchEmailVerification(user);
   if (user) {
-    void firebaseSignOut(auth);
-    return;
+    useChatStore.getState().startCloudSync(user.uid);
+    startUsageSync(user.uid);
+    useTutorStore.getState().startSync(user.uid);
+  } else {
+    useChatStore.getState().stopCloudSync();
+    stopUsageSync();
+    useTutorStore.getState().stopSync();
   }
-  useAuthStore.setState({ user: null, emailVerified: false, loading: false });
-  watchEmailVerification(null);
-  useChatStore.getState().stopCloudSync();
-  stopUsageSync();
-  useTutorStore.getState().stopSync();
 });
